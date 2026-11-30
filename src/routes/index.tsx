@@ -56,17 +56,25 @@ function OfflineHome() {
 const today = () => localDateTime().date;
 const TABS = [
   "အနှစ်ချုပ်",
-  "ပစ္စည်းဈေးနှုန်း",
-  "ဝန်ထမ်းစရိတ်",
-  "ကုန်ကြမ်းစရိတ်",
-  "ဆိုင်ခွန်",
-  "နေ့စဉ်ကုန်ကျငွေ",
   "နေ့စဉ်အရောင်း",
+  "ပစ္စည်းဈေးနှုန်း",
+  "ကုန်ကြမ်းစရိတ်",
   "ပစ္စည်းလက်ကျန်",
+  "ကုန်ကြမ်းသုံးနှုန်း",
+  "နေ့စဉ်ကုန်ကျငွေ",
+  "ဝန်ထမ်းစရိတ်",
+  "ဆိုင်ခွန်",
   "ကုန်သည်စာရင်း",
   "ဖောက်သည်စာရင်း",
   "လစဉ်/နှစ်စဉ်ချုပ်",
-  "ကုန်ကြမ်းသုံးနှုန်း",
+];
+const MENU_GROUPS = [
+  { label: "အနှစ်ချုပ်", tabs: [0] },
+  { label: "အရောင်းနှင့်ပစ္စည်း", tabs: [1, 2] },
+  { label: "ကုန်ကြမ်းနှင့်လက်ကျန်", tabs: [3, 4, 5] },
+  { label: "အသုံးစရိတ်", tabs: [6, 7, 8] },
+  { label: "ကုန်သည်နှင့်ဖောက်သည်", tabs: [9, 10] },
+  { label: "အစီရင်ခံစာ", tabs: [11] },
 ];
 
 function Index() {
@@ -200,17 +208,17 @@ function Index() {
   const margin = (r: Row) => ks(num(r["price"]) - cost(r));
   const tabIcons = [
     BarChart3,
-    Package,
-    Users,
-    CookingPot,
-    ReceiptText,
-    WalletCards,
     ShoppingCart,
+    Package,
+    CookingPot,
     Boxes,
+    CookingPot,
+    WalletCards,
+    Users,
+    ReceiptText,
     Store,
     ContactRound,
     CalendarDays,
-    CookingPot,
   ];
 
   return (
@@ -237,20 +245,29 @@ function Index() {
           aria-label="စာရင်းအမျိုးအစားများ"
           className="app-scrollbar flex-1 space-y-1 overflow-y-auto pr-1"
         >
-          {TABS.map((t, i) => {
-            const Icon = tabIcons[i] ?? BarChart3;
-            return (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTab(i)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${tab === i ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-              >
-                <Icon className="size-4 shrink-0" />
-                <span>{t}</span>
-              </button>
-            );
-          })}
+          {MENU_GROUPS.map((group) => (
+            <div key={group.label} className="space-y-1 pb-3">
+              <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/75">
+                {group.label}
+              </p>
+              {group.tabs.map((index) => {
+                const Icon = tabIcons[index] ?? BarChart3;
+                const label = TABS[index];
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-current={tab === index ? "page" : undefined}
+                    onClick={() => setTab(index)}
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${tab === index ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-muted-foreground">
           <span className="size-2 rounded-full bg-emerald-500" />
@@ -320,7 +337,7 @@ function Index() {
             )}
           </div>
         )}
-        {tab === 1 && (
+        {tab === 2 && (
           <EditableTable
             rows={products}
             setRows={setProducts}
@@ -348,7 +365,7 @@ function Index() {
             }
           />
         )}
-        {tab === 2 && (
+        {tab === 7 && (
           <EditableTable
             rows={staff}
             setRows={setStaff}
@@ -374,7 +391,7 @@ function Index() {
             ]}
           />
         )}
-        {tab === 4 && (
+        {tab === 8 && (
           <EditableTable
             rows={taxes}
             setRows={setTaxes}
@@ -386,7 +403,7 @@ function Index() {
             ]}
           />
         )}
-        {tab === 5 && (
+        {tab === 6 && (
           <EditableTable
             rows={daily}
             setRows={setDaily}
@@ -398,7 +415,7 @@ function Index() {
             ]}
           />
         )}
-        {tab === 6 && (
+        {tab === 1 && (
           <SalesPanel
             rows={sales}
             products={products}
@@ -408,7 +425,7 @@ function Index() {
             profit={saleP}
           />
         )}
-        {tab === 7 && (
+        {tab === 4 && (
           <div className="space-y-8">
             <EditableTable
               rows={stock}
@@ -501,7 +518,7 @@ function Index() {
             </section>
           </div>
         )}
-        {tab === 8 && (
+        {tab === 9 && (
           <SupplierPanel
             suppliers={suppliers}
             setSuppliers={setSuppliers}
@@ -509,9 +526,9 @@ function Index() {
             setEntries={setSupplierLedger}
           />
         )}
-        {tab === 9 && <CustomerPanel rows={customers} setRows={setCustomers} sales={sales} />}
-        {tab === 11 && <RecipePanel products={products} stock={stock} setProducts={setProducts} />}
-        {tab === 10 && (
+        {tab === 10 && <CustomerPanel rows={customers} setRows={setCustomers} sales={sales} />}
+        {tab === 5 && <RecipePanel products={products} stock={stock} setProducts={setProducts} />}
+        {tab === 11 && (
           <div className="space-y-6">
             <p className="text-sm text-muted-foreground">
               အသားတင် = အရောင်းအမြတ် − နေ့စဉ်ကုန်ကျငွေ − လစဉ်ပုံသေစရိတ် (ဝန်ထမ်း + ခွန်: {ks(fixedM)})
