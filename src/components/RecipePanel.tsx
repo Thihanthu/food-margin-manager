@@ -161,6 +161,7 @@ export function RecipePanel({
                       type="number"
                       min="0.000000001"
                       step="any"
+                      placeholder="ဥပမာ 0.25"
                       value={item.qty || ""}
                       onChange={(event) =>
                         setDraft(
@@ -171,6 +172,9 @@ export function RecipePanel({
                       }
                       className="w-full rounded-md border bg-background p-2"
                     />
+                    <span className="block text-xs text-muted-foreground">
+                      ဂရမ်အောက်ပမာဏကို ဒဿမဖြင့် ထည့်နိုင်သည်။ ဥပမာ 0.25 ဂရမ်။
+                    </span>
                   </label>
                   <Button
                     type="button"

@@ -140,6 +140,22 @@ function Index() {
   );
   const lowStock = stock.filter((r) => num(r["qty"]) <= num(r["min"]));
   const withdrawals = stockWithdrawals(sales, stock);
+  const dailyWithdrawalTotals = Array.from(
+    withdrawals.reduce((totals, movement) => {
+      const key = `${movement.date}\u0000${movement.stockId}`;
+      const current = totals.get(key) ?? {
+        date: movement.date,
+        stockId: movement.stockId,
+        stockName: movement.stockName,
+        unit: movement.unit,
+        qty: 0,
+      };
+      current.qty = Math.round((current.qty + movement.qty) * 1e9) / 1e9;
+      totals.set(key, current);
+      return totals;
+    }, new Map<string, { date: string; stockId: string; stockName: string; unit: string; qty: number }>())
+      .values(),
+  ).sort((a, b) => `${b.date} ${a.stockName}`.localeCompare(`${a.date} ${b.stockName}`));
   const fixedM = sum(staff, (r) => num(r["salary"])) + sum(taxes, (r) => num(r["amount"]));
   const months = Array.from(
     new Set([...sales, ...daily].map((r) => String(r["date"] ?? "").slice(0, 7)).filter(Boolean)),
@@ -416,7 +432,7 @@ function Index() {
               <div>
                 <h2 className="text-xl font-bold">ကုန်ပစ္စည်းထုတ်ယူမှုမှတ်တမ်း</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  အရောင်းမှတ်တမ်း၏ ရက်စွဲ/အချိန်အတိုင်း ချက်နည်းတွင် သုံးထားသော ကုန်ကြမ်းကို ပြထားပါသည်။
+                  အရောင်းတစ်ကြောင်းချင်းစီတွင် ချက်နည်းအတိုင်း သုံးထားသော ကုန်ကြမ်းကို ပြပြီး၊ အောက်တွင် ရက်အလိုက် စုစုပေါင်းကို ပြထားပါသည်။ ဂရမ်ဖြင့်တွက်ရန် ကုန်ကြမ်းယူနစ်ကို “ဂရမ်” ထားပြီး ချက်နည်းတွင် တစ်ပွဲသုံးဂရမ်ကို ဖြည့်ပါ။
                 </p>
               </div>
               {withdrawals.length === 0 ? (
@@ -424,8 +440,34 @@ function Index() {
                   ကုန်ကြမ်းထုတ်ယူမှုမှတ်တမ်း မရှိသေးပါ။
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border">
-                  <table className="w-full min-w-[640px] text-sm">
+                <div className="space-y-5">
+                  <div>
+                    <h3 className="mb-2 font-semibold">ရက်အလိုက် ကုန်ကြမ်းသုံးစွဲမှု စုစုပေါင်း</h3>
+                    <div className="overflow-x-auto rounded-xl border">
+                      <table className="w-full min-w-[420px] text-sm">
+                        <thead className="bg-muted text-left text-muted-foreground">
+                          <tr>
+                            {["ရက်စွဲ", "ကုန်ကြမ်း", "စုစုပေါင်းသုံးစွဲမှု"].map((heading) => (
+                              <th key={heading} className="px-3 py-2">{heading}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dailyWithdrawalTotals.map((total) => (
+                            <tr key={`${total.date}:${total.stockId}`} className="border-t">
+                              <td className="px-3 py-2">{total.date || "—"}</td>
+                              <td className="px-3 py-2">{total.stockName}</td>
+                              <td className="px-3 py-2">{total.qty} {total.unit}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 font-semibold">အရောင်းတစ်ကြောင်းချင်း ကုန်ကြမ်းထုတ်ယူမှု</h3>
+                    <div className="overflow-x-auto rounded-xl border">
+                      <table className="w-full min-w-[640px] text-sm">
                     <thead className="bg-muted text-left text-muted-foreground">
                       <tr>
                         {["ရက်စွဲ", "အချိန်", "အရောင်းပစ္စည်း", "ဖောက်သည်", "ထုတ်ယူသောကုန်ကြမ်း", "အရေအတွက်"].map(
@@ -451,7 +493,9 @@ function Index() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                      </table>
+                    </div>
+                  </div>
                 </div>
               )}
             </section>
