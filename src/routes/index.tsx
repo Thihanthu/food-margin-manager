@@ -269,10 +269,6 @@ function Index() {
             </div>
           ))}
         </nav>
-        <div className="mt-3 flex items-center gap-2 rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-muted-foreground">
-          <span className="size-2 rounded-full bg-emerald-500" />
-          Offline ready
-        </div>
       </aside>
 
       <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-8">

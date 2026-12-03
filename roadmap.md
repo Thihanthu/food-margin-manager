@@ -1,4 +1,5 @@
 # Tasks
+- [x] Correct Chrome installation cache paths, warm first navigation, add install/readiness controls and remove unconditional readiness claim. Four cache tests and 25 focused tests pass; preview UI checked at phone/desktop sizes. A separate generated-worker fixture using published app assets and the updated registration wrapper reopened saved owner/customer data offline without errors. Actual new published worker and Android installation still require the release/device check below.
 - [ ] Add Burmese voice entry using YeeNyunn/nara-sar; user selected offline-only operation. Blocked on a working, verified on-device Android/browser runtime for the released Python runner, ~366 MB ONNX + ~84 MB language model, and exact beam/syllable decoder. Do not send recordings online or substitute another model or greedy decoding.
 - [x] Add customer names to owner and staff sale entry; verify offline persistence.
 - [x] Add per-serving ingredient recipes with fractional quantities, calculated cost, and stock deduction for owner/staff sales, including edits and deletions; verified backup export/restore and desktop/mobile light/dark screens.
@@ -9,5 +10,5 @@
 - [x] Add administrator backup export and validated restore.
 - [x] Add installable offline support, disabled in editor previews.
 - [x] Test admin/staff workflows and commit changes.
-- [ ] Verify installed offline cold launch after publication; blocked until the app is published and opened on the target device.
+- [ ] Verify new published dist/client/sw.js contains no client/ or server/ URLs and installed Android Chrome offline cold launch; blocked until these changes are published and opened on the target phone. Build output is not exposed in this sandbox; local generated-worker testing does not replace the release check.
 - [x] Acknowledge remaining credits without assuming the balance is exhausted.

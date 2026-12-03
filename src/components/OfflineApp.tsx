@@ -30,6 +30,7 @@ import { EditableTable } from "@/components/EditableTable";
 import { ks, useTable, type Row } from "@/lib/store";
 import { saleTotal, saveSales } from "@/lib/recipes";
 import { VoiceSaleEntry } from "@/components/VoiceSaleEntry";
+import { InstallApp } from "@/components/InstallApp";
 import {
   APP_SETTINGS_KEY,
   applyAppSettings,
@@ -208,6 +209,7 @@ export function OfflineApp({ children }: { children: ReactNode }) {
               {busy ? "ခဏစောင့်ပါ…" : access ? "ဝင်ရန်" : "ဖန်တီးရန်"}
             </Button>
           </form>
+          <InstallApp />
         </section>
       </main>
     );
@@ -256,6 +258,7 @@ export function OfflineApp({ children }: { children: ReactNode }) {
               အကောင့် / Backup
             </Button>
           )}
+          <InstallApp />
           <Button
             size="sm"
             variant="ghost"
