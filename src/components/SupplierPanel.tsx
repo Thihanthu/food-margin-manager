@@ -5,6 +5,7 @@ import { EditableTable } from "@/components/EditableTable";
 import { downloadCsv, type LedgerCsvRow } from "@/lib/ledger";
 import { ks, num, uid, type Row } from "@/lib/store";
 import { localDateTime } from "@/lib/offline-access";
+import { deleteSupplierEntry, saveSupplierPurchase } from "@/lib/supplier-inventory";
 
 type SupplierDraft = {
   kind: "purchase" | "payment";
@@ -94,26 +95,33 @@ export function SupplierPanel({
       setMessage("ရက်စွဲ၊ ပစ္စည်း၊ အရေအတွက်နှင့် ငွေပမာဏကို မှန်ကန်စွာ ဖြည့်ပါ။");
       return;
     }
-    setEntries([
-      ...entries,
-      {
-        id: uid(),
-        date: draft.date,
-        time: draft.time,
-        supplierId: supplier.id,
-        supplier: String(supplier["name"] ?? ""),
-        kind: draft.kind,
-        item: draft.kind === "purchase" ? draft.item.trim() : "ငွေပေးချေမှု",
-        unit: draft.kind === "purchase" ? draft.unit.trim() : "",
-        qty: draft.kind === "purchase" ? qty : 0,
-        unitPrice: draft.kind === "purchase" ? unitPrice : 0,
-        amount,
-        paid,
-        note: draft.note.trim(),
-      },
-    ]);
-    setDraft({ ...blankDraft(), supplierId: supplier.id });
-    setMessage("ကုန်သည်လယ်ဂျာစာရင်း သိမ်းပြီးပါပြီ။");
+    const entry: Row = {
+      id: uid(),
+      date: draft.date,
+      time: draft.time,
+      supplierId: supplier.id,
+      supplier: String(supplier["name"] ?? ""),
+      kind: draft.kind,
+      item: draft.kind === "purchase" ? draft.item.trim() : "ငွေပေးချေမှု",
+      unit: draft.kind === "purchase" ? draft.unit.trim() : "",
+      qty: draft.kind === "purchase" ? qty : 0,
+      unitPrice: draft.kind === "purchase" ? unitPrice : 0,
+      amount,
+      paid,
+      note: draft.note.trim(),
+    };
+    try {
+      if (draft.kind === "purchase") saveSupplierPurchase(entry);
+      else setEntries([...entries, entry]);
+      setDraft({ ...blankDraft(), supplierId: supplier.id });
+      setMessage(
+        draft.kind === "purchase"
+          ? "ကုန်သည်လယ်ဂျာသိမ်းပြီး ပစ္စည်းလက်ကျန်ထဲ ထည့်ပြီးပါပြီ။"
+          : "ကုန်သည်လယ်ဂျာစာရင်း သိမ်းပြီးပါပြီ။",
+      );
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "စာရင်းသိမ်းမရပါ။");
+    }
   }
 
   function exportEntries(rows: Row[], filename: string) {
@@ -178,8 +186,8 @@ export function SupplierPanel({
       <div>
         <h2 className="text-xl font-bold">ကုန်သည်စာရင်း</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          ကုန်သည်အလိုက် ဝယ်ယူမှု၊ ငွေပေးချေမှုနှင့် ပေးရန်ကျန်ငွေကို မှတ်တမ်းတင်ပါ။ ဝယ်ယူမှုမှတ်တမ်းသည် လက်ကျန်ပစ္စည်းစာရင်းကို အလိုအလျောက်
-          မပြောင်းပါ။
+          ဝယ်ယူမှုသိမ်းလိုက်သည်နှင့် အမည်နှင့်ယူနစ်တူသော ပစ္စည်းလက်ကျန်ကို တိုးပြီး တစ်ယူနစ်ဈေးကို နောက်ဆုံးဝယ်ဈေးအဖြစ် ပြောင်းပါမည်။
+          ယူနစ်မတူလျှင် သီးခြားပစ္စည်းအဖြစ် ထည့်ပါမည်။
         </p>
       </div>
       <EditableTable
@@ -433,8 +441,14 @@ export function SupplierPanel({
                         variant="ghost"
                         aria-label="လယ်ဂျာစာရင်းဖျက်ရန်"
                         onClick={() => {
-                          if (confirm("ဤကုန်သည်လယ်ဂျာစာရင်းကို ဖျက်မလား?"))
-                            setEntries(entries.filter((row) => row.id !== entry.id));
+                          if (confirm("ဤကုန်သည်လယ်ဂျာစာရင်းကို ဖျက်မလား?")) {
+                            try {
+                              deleteSupplierEntry(entry.id);
+                              setMessage("ကုန်သည်လယ်ဂျာစာရင်း ဖျက်ပြီးပါပြီ။");
+                            } catch (error) {
+                              setMessage(error instanceof Error ? error.message : "စာရင်းဖျက်မရပါ။");
+                            }
+                          }
                         }}
                       >
                         <Trash2 className="size-4 text-destructive" />

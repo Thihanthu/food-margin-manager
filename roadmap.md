@@ -1,6 +1,7 @@
 # Tasks
 - [ ] Add Burmese voice entry using YeeNyunn/nara-sar; user selected offline-only operation. Blocked on a working, verified on-device Android/browser runtime for the released Python runner, ~366 MB ONNX + ~84 MB language model, and exact beam/syllable decoder. Do not send recordings online or substitute another model or greedy decoding.
 - [x] Add customer names to owner and staff sale entry; verify offline persistence.
+- [x] Add supplier purchases to inventory by matching item name and unit; keep the latest purchase price for future recipe costs and safely reverse inventory when a purchase is deleted.
 - [x] Add per-serving ingredient recipes with fractional quantities, calculated cost, and stock deduction for owner/staff sales, including edits and deletions; verified backup export/restore and desktop/mobile light/dark screens.
 - [x] Preserve offline owner/staff login until explicit logout; browser-verified reload and logout, with saved-session and account-removal tests passing.
 - [x] Make customer navigation and empty customer entry fields visible; verify saved details after reopening.

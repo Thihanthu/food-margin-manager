@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { downloadCsv, isDateInPeriod, saleAmount, saleCost, type LedgerCsvRow } from "@/lib/ledger";
 import { ks, num, type Row } from "@/lib/store";
+import { localDateTime } from "@/lib/offline-access";
 
 type Period = "day" | "month" | "year" | "all";
 
@@ -94,7 +95,7 @@ export function ExpenseSummaryPanel({
   supplierEntries: Row[];
   suppliers: Row[];
 }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateTime().date;
   const [period, setPeriod] = useState<Period>("all");
   const [day, setDay] = useState(today);
   const [month, setMonth] = useState(today.slice(0, 7));
