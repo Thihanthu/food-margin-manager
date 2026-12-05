@@ -40,3 +40,5 @@ use the editor.
 - Recipes are serialized on product rows using stock IDs and quantities in the stock row's unit; unitCost is the price of that same unit, preserving existing flat-row backups without implicit unit conversions.
 - All owner/staff sale writes use the shared reconciliation path, snapshot ingredient usage and unit cost, reverse prior usage on edits/deletes, and notify local table subscribers; historical records without usage are never retroactively deducted.
 - Local table writes persist synchronously and reload on business/storage events so stale React effects cannot overwrite reconciled inventory.
+- Quantity entry uses a shared decimal-keyboard text input that retains partial decimal typing and normalizes Burmese digits without rounding, because numeric coercion on every keystroke prevents phone entry of small fractions.
+- Printing snapshots only the mounted authorized section and replaces controls with text; drafts and credentials are excluded, so printing never loads owner-only data into staff screens.

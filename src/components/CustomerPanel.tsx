@@ -110,7 +110,10 @@ export function CustomerPanel({
           ဖောက်သည်ထည့်ရန်
         </Button>
       </div>
-      <label className="flex max-w-md items-center gap-2 rounded-md border bg-background px-3 py-2">
+      <label
+        data-print-exclude
+        className="flex max-w-md items-center gap-2 rounded-md border bg-background px-3 py-2"
+      >
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input
           aria-label="ဖောက်သည်ရှာရန်"
@@ -124,7 +127,9 @@ export function CustomerPanel({
         <form onSubmit={save} className="space-y-4 border-y py-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-semibold">
-              {rows.some((row) => row.id === draft.id) ? "ဖောက်သည်အချက်အလက် ပြင်ရန်" : "ဖောက်သည်အသစ်"}
+              {rows.some((row) => row.id === draft.id)
+                ? "ဖောက်သည်အချက်အလက် ပြင်ရန်"
+                : "ဖောက်သည်အသစ်"}
             </h3>
             <Button
               type="button"
@@ -227,7 +232,9 @@ export function CustomerPanel({
           ))}
         </select>
         <p className="font-semibold">
-          {selectedCustomer ? `${selectedCustomer["name"]} ဝယ်ယူမှုစုစုပေါင်း` : "ဖောက်သည်များ၏ ဝယ်ယူမှုစုစုပေါင်း"}
+          {selectedCustomer
+            ? `${selectedCustomer["name"]} ဝယ်ယူမှုစုစုပေါင်း`
+            : "ဖောက်သည်များ၏ ဝယ်ယူမှုစုစုပေါင်း"}
           : {ks(customerSalesTotal)}
         </p>
         {customerSales.length === 0 ? (
@@ -239,13 +246,19 @@ export function CustomerPanel({
             <table className="w-full min-w-[560px] text-sm">
               <thead className="bg-muted text-left text-muted-foreground">
                 <tr>
-                  {["ရက်စွဲ", "အချိန်", "ဖောက်သည်", "ပစ္စည်း", "အရေအတွက်", "တစ်ခုဈေး", "စုစုပေါင်း"].map(
-                    (heading) => (
-                      <th key={heading} className="px-3 py-2">
-                        {heading}
-                      </th>
-                    ),
-                  )}
+                  {[
+                    "ရက်စွဲ",
+                    "အချိန်",
+                    "ဖောက်သည်",
+                    "ပစ္စည်း",
+                    "အရေအတွက်",
+                    "တစ်ခုဈေး",
+                    "စုစုပေါင်း",
+                  ].map((heading) => (
+                    <th key={heading} className="px-3 py-2">
+                      {heading}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>

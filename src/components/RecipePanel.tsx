@@ -3,6 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ingredients, recipeCost, recipeStatus, type Ingredient } from "@/lib/recipes";
 import { ks, type Row } from "@/lib/store";
+import { DecimalInput } from "@/components/DecimalInput";
 
 export function RecipePanel({
   products,
@@ -33,7 +34,9 @@ export function RecipePanel({
   function save() {
     if (!product) return;
     if (draft.length === 0) {
-      setMessage("ကုန်ကြမ်းသုံးနှုန်း အနည်းဆုံးတစ်မျိုး ထည့်ပါ။ ကုန်ကြမ်းမသုံးပါက အရင်းကို ကိုယ်တိုင်ဖြည့်နိုင်ပါသည်။");
+      setMessage(
+        "ကုန်ကြမ်းသုံးနှုန်း အနည်းဆုံးတစ်မျိုး ထည့်ပါ။ ကုန်ကြမ်းမသုံးပါက အရင်းကို ကိုယ်တိုင်ဖြည့်နိုင်ပါသည်။",
+      );
       return;
     }
     if (
@@ -65,7 +68,8 @@ export function RecipePanel({
       <div>
         <h2 className="text-xl font-bold">ရောင်းပစ္စည်းနှင့် ကုန်ကြမ်းချိတ်ဆက်ရန်</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          ရောင်းမည့်ကုန်ချောတစ်မျိုးစီအတွက် သုံးမည့်ကုန်ကြမ်းနှင့် တစ်ပွဲပမာဏကို ချိတ်ပါ။ ရောင်းပစ္စည်းအမည်နှင့် ကုန်ကြမ်းအမည် မတူနိုင်ပါ။
+          ရောင်းမည့်ကုန်ချောတစ်မျိုးစီအတွက် သုံးမည့်ကုန်ကြမ်းနှင့် တစ်ပွဲပမာဏကို ချိတ်ပါ။
+          ရောင်းပစ္စည်းအမည်နှင့် ကုန်ကြမ်းအမည် မတူနိုင်ပါ။
         </p>
       </div>
       <label className="block max-w-md space-y-2">
@@ -154,19 +158,18 @@ export function RecipePanel({
                   </label>
                   <label className="col-start-1 min-w-0 space-y-2 sm:col-auto">
                     <span className="block text-sm">
-                      တစ်ပွဲသုံးပမာဏ ({stock.find((row) => row.id === item.stockId)?.["unit"] || "ယူနစ်"})
+                      တစ်ပွဲသုံးပမာဏ (
+                      {stock.find((row) => row.id === item.stockId)?.["unit"] || "ယူနစ်"})
                     </span>
-                    <input
+                    <DecimalInput
                       required
-                      type="number"
-                      min="0.000000001"
-                      step="any"
+                      aria-label={`တစ်ပွဲသုံးပမာဏ ${index + 1}`}
                       placeholder="ဥပမာ 0.25"
                       value={item.qty || ""}
-                      onChange={(event) =>
+                      onValueChange={(value) =>
                         setDraft(
                           draft.map((row, i) =>
-                            i === index ? { ...row, qty: Number(event.target.value) } : row,
+                            i === index ? { ...row, qty: Number(value) } : row,
                           ),
                         )
                       }
@@ -210,6 +213,36 @@ export function RecipePanel({
           {message}
         </p>
       )}
+      <div className="hidden print-saved-recipes">
+        <h2>သိမ်းထားသော ကုန်ကြမ်းသုံးနှုန်း</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ရောင်းပစ္စည်း</th>
+              <th>ကုန်ကြမ်း</th>
+              <th>တစ်ပွဲသုံးပမာဏ</th>
+              <th>တစ်ယူနစ်ဈေး</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.flatMap((row) =>
+              ingredients(row).map((item, index) => {
+                const ingredient = stock.find((entry) => entry.id === item.stockId);
+                return (
+                  <tr key={`${row.id}-${index}`}>
+                    <td>{row["name"]}</td>
+                    <td>{ingredient?.["name"] ?? item.stockId}</td>
+                    <td>
+                      {item.qty} {ingredient?.["unit"]}
+                    </td>
+                    <td>{ingredient?.["unitCost"] ?? "—"}</td>
+                  </tr>
+                );
+              }),
+            )}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

@@ -158,7 +158,7 @@ export function VoiceSaleEntry({
   }
 
   return (
-    <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
+    <div data-print-exclude className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-semibold">မြန်မာအသံဖြင့် အရောင်းဖြည့်ရန်</p>
@@ -186,7 +186,9 @@ export function VoiceSaleEntry({
       {transcript && (
         <div className="mt-4 rounded-xl border bg-background p-3">
           <label className="block space-y-2">
-            <span className="text-xs text-muted-foreground">အသံမှ စာသား (လိုအပ်လျှင် ပြင်နိုင်သည်)</span>
+            <span className="text-xs text-muted-foreground">
+              အသံမှ စာသား (လိုအပ်လျှင် ပြင်နိုင်သည်)
+            </span>
             <textarea
               rows={2}
               value={transcript}
@@ -198,8 +200,8 @@ export function VoiceSaleEntry({
             />
           </label>
           <p className="mt-2 text-xs text-muted-foreground">
-            နာမည်တွေ မကြာခဏမှားပါက ပစ္စည်း/ဖောက်သည်စာရင်းရှိ “အသံဖမ်းမှားလေ့ရှိသော အမည်များ” ထဲတွင် Nara ထုတ်ပေးသည့်စာသားကို
-            ထည့်ပါ။ ဖောင်ဖြည့်ရာတွင် သိမ်းထားသောအမည်ကို အသုံးပြုပါမည်။
+            နာမည်တွေ မကြာခဏမှားပါက ပစ္စည်း/ဖောက်သည်စာရင်းရှိ “အသံဖမ်းမှားလေ့ရှိသော အမည်များ” ထဲတွင်
+            Nara ထုတ်ပေးသည့်စာသားကို ထည့်ပါ။ ဖောင်ဖြည့်ရာတွင် သိမ်းထားသောအမည်ကို အသုံးပြုပါမည်။
           </p>
           {parsed && matchedProduct ? (
             <p className="mt-2 text-sm font-medium text-primary">

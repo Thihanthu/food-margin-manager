@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { uid, type Row } from "@/lib/store";
 import { Button } from "@/components/ui/button";
+import { DecimalInput } from "@/components/DecimalInput";
 
 export type Col = {
   key: string;
@@ -23,8 +24,8 @@ export function EditableTable({
   blank: Omit<Row, "id">;
   readOnly?: boolean;
 }) {
-  const update = (id: string, k: string, v: string, t?: string) =>
-    setRows(rows.map((r) => (r.id === id ? { ...r, [k]: t === "number" ? Number(v) : v } : r)));
+  const update = (id: string, k: string, v: string) =>
+    setRows(rows.map((r) => (r.id === id ? { ...r, [k]: v } : r)));
   return (
     <div className="app-scrollbar overflow-x-auto rounded-xl border border-border/70 bg-card shadow-sm">
       <table className="data-table w-full min-w-[560px] text-sm">
@@ -49,15 +50,23 @@ export function EditableTable({
                     <span className="block px-2 py-1.5">{r[c.key]}</span>
                   ) : (
                     <>
-                      <input
-                        type={c.type ?? "text"}
-                        step={c.type === "number" ? "any" : undefined}
-                        aria-label={c.label}
-                        list={c.options ? `${r.id}-${c.key}-options` : undefined}
-                        value={r[c.key] ?? ""}
-                        onChange={(e) => update(r.id, c.key, e.target.value, c.type)}
-                        className="w-full min-w-24 rounded-lg border border-transparent bg-transparent px-3 py-2 outline-none hover:border-border focus:border-ring focus:bg-background"
-                      />
+                      {c.type === "number" ? (
+                        <DecimalInput
+                          aria-label={c.label}
+                          value={r[c.key] ?? ""}
+                          onValueChange={(value) => update(r.id, c.key, value)}
+                          className="w-full min-w-24 rounded-lg border border-transparent bg-transparent px-3 py-2 outline-none hover:border-border focus:border-ring focus:bg-background"
+                        />
+                      ) : (
+                        <input
+                          type={c.type ?? "text"}
+                          aria-label={c.label}
+                          list={c.options ? `${r.id}-${c.key}-options` : undefined}
+                          value={r[c.key] ?? ""}
+                          onChange={(e) => update(r.id, c.key, e.target.value)}
+                          className="w-full min-w-24 rounded-lg border border-transparent bg-transparent px-3 py-2 outline-none hover:border-border focus:border-ring focus:bg-background"
+                        />
+                      )}
                       {c.options && (
                         <datalist id={`${r.id}-${c.key}-options`}>
                           {c.options.map((option) => (

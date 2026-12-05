@@ -74,6 +74,8 @@
 }
 
 :root {
+  --print-ink: oklch(0.2 0 0);
+  --print-paper: oklch(1 0 0);
   --radius: 0.625rem;
   --background: oklch(0.975 0.012 80);
   --foreground: oklch(0.25 0.03 50);
@@ -218,5 +220,74 @@
 
   .data-table tbody tr:hover {
     background: oklch(0.97 0.018 80);
+  }
+}
+
+.print-report {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  body {
+    background: var(--print-paper);
+    background-image: none;
+  }
+  body > *:not(.print-report) {
+    display: none !important;
+  }
+  .print-report {
+    --foreground: var(--print-ink);
+    display: block;
+    color: var(--print-ink);
+    background: var(--print-paper);
+    font-size: 10pt;
+  }
+  .print-report h1 {
+    font-size: 16pt;
+    margin-bottom: 8mm;
+  }
+  .print-report h2,
+  .print-report h3 {
+    break-after: avoid;
+  }
+  .print-report * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    overflow: visible !important;
+    min-width: 0 !important;
+    max-height: none !important;
+    color: var(--foreground) !important;
+    background: transparent !important;
+  }
+  .print-report table {
+    width: 100%;
+    table-layout: auto;
+    border-collapse: collapse;
+  }
+  .print-report th,
+  .print-report td {
+    border: 1px solid var(--border);
+    padding: 2mm;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .print-report thead {
+    display: table-header-group;
+  }
+  .print-report tr,
+  .print-report article,
+  .print-report dl {
+    break-inside: avoid;
+  }
+  .print-report .print-saved-recipes {
+    display: block;
+  }
+  .print-report .rounded-2xl,
+  .print-report .rounded-xl {
+    border-radius: 0;
   }
 }

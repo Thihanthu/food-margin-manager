@@ -31,6 +31,8 @@ import { ks, useTable, type Row } from "@/lib/store";
 import { saleTotal, saveSales } from "@/lib/recipes";
 import { VoiceSaleEntry } from "@/components/VoiceSaleEntry";
 import { InstallApp } from "@/components/InstallApp";
+import { DecimalInput } from "@/components/DecimalInput";
+import { PrintButton } from "@/components/PrintButton";
 import {
   APP_SETTINGS_KEY,
   applyAppSettings,
@@ -294,13 +296,22 @@ function Field({
   return (
     <label className="block space-y-2 text-sm font-medium">
       <span>{label}</span>
-      <input
-        required
-        type={type}
-        value={value}
-        onChange={(e) => set(e.target.value)}
-        className="w-full rounded-md border bg-background px-3 py-2"
-      />
+      {type === "number" ? (
+        <DecimalInput
+          required
+          value={value}
+          onValueChange={set}
+          className="w-full rounded-md border bg-background px-3 py-2"
+        />
+      ) : (
+        <input
+          required
+          type={type}
+          value={value}
+          onChange={(e) => set(e.target.value)}
+          className="w-full rounded-md border bg-background px-3 py-2"
+        />
+      )}
     </label>
   );
 }
@@ -377,7 +388,8 @@ function AdminTools({
     if (!file) return;
     try {
       const tables = parseBackup(await file.text());
-      if (!window.confirm("လက်ရှိစာရင်းအားလုံးကို Backup စာရင်းဖြင့် အစားထိုးမည်။ ဆက်လုပ်မလား?")) return;
+      if (!window.confirm("လက်ရှိစာရင်းအားလုံးကို Backup စာရင်းဖြင့် အစားထိုးမည်။ ဆက်လုပ်မလား?"))
+        return;
       const previous = TABLE_KEYS.map((key) => [key, localStorage.getItem("biz:" + key)] as const);
       try {
         for (const key of TABLE_KEYS)
@@ -397,7 +409,9 @@ function AdminTools({
   async function applyReset(passwordValue: string) {
     await resetBusinessData(access, profileId, passwordValue);
     setResetPassword("");
-    setResetMessage("စာရင်းဒေတာအားလုံး ဖျက်ပြီးပါပြီ။ Admin အကောင့်နှင့် အပြင်အဆင်ကို ဆက်လက်ထိန်းသိမ်းထားပါသည်။");
+    setResetMessage(
+      "စာရင်းဒေတာအားလုံး ဖျက်ပြီးပါပြီ။ Admin အကောင့်နှင့် အပြင်အဆင်ကို ဆက်လက်ထိန်းသိမ်းထားပါသည်။",
+    );
     window.dispatchEvent(new Event("biz:changed"));
   }
   async function resetData(event: React.FormEvent) {
@@ -423,7 +437,9 @@ function AdminTools({
           </span>
           <div>
             <h1 className="text-xl font-bold">အပြင်အဆင် Settings</h1>
-            <p className="text-sm text-muted-foreground">App name, logo နှင့် အရောင်များကို ပြင်နိုင်ပါသည်။</p>
+            <p className="text-sm text-muted-foreground">
+              App name, logo နှင့် အရောင်များကို ပြင်နိုင်ပါသည်။
+            </p>
           </div>
         </div>
         <div className="grid gap-5 lg:grid-cols-[1fr_220px]">
@@ -574,8 +590,9 @@ function AdminTools({
           <Button disabled={busy}>ဝန်ထမ်းထည့်ရန်</Button>
         </form>
       </section>
-      <section className="space-y-3 border-t pt-6">
+      <section id="attendance-print-section" className="space-y-3 border-t pt-6">
         <h2 className="text-xl font-bold">ဝန်ထမ်းအလုပ်ဆင်းချိန်မှတ်တမ်း</h2>
+        <PrintButton title="ဝန်ထမ်းအလုပ်ဆင်းချိန်မှတ်တမ်း" sourceId="attendance-print-section" />
         {attendance.length ? (
           <div className="divide-y border-y">
             {[...attendance]
@@ -598,7 +615,8 @@ function AdminTools({
       <section className="space-y-4 border-t pt-6">
         <h2 className="text-xl font-bold">စာရင်း Backup</h2>
         <p className="text-sm text-muted-foreground">
-          Backup တွင် လျှို့ဝှက်စာရင်းများ ပါဝင်သည်။ လုံခြုံသောနေရာတွင် သိမ်းပါ။ အကောင့်နှင့် စကားဝှက်များ မပါဝင်ပါ။
+          Backup တွင် လျှို့ဝှက်စာရင်းများ ပါဝင်သည်။ လုံခြုံသောနေရာတွင် သိမ်းပါ။ အကောင့်နှင့်
+          စကားဝှက်များ မပါဝင်ပါ။
         </p>
         <div className="flex flex-wrap gap-3">
           <Button onClick={backup}>
@@ -626,8 +644,8 @@ function AdminTools({
         <div>
           <h2 className="text-xl font-bold text-destructive">စာရင်းအားလုံး Reset လုပ်ရန်</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            ရောင်းအား၊ ကုန်ကျစရိတ်၊ ကုန်ပစ္စည်း၊ ကုန်သည်နှင့် ဖောက်သည်စာရင်းအားလုံးကို ဖျက်မည်။ Admin/ဝန်ထမ်းအကောင့်၊ စကားဝှက်နှင့်
-            App အပြင်အဆင်များကို မဖျက်ပါ။
+            ရောင်းအား၊ ကုန်ကျစရိတ်၊ ကုန်ပစ္စည်း၊ ကုန်သည်နှင့် ဖောက်သည်စာရင်းအားလုံးကို ဖျက်မည်။
+            Admin/ဝန်ထမ်းအကောင့်၊ စကားဝှက်နှင့် App အပြင်အဆင်များကို မဖျက်ပါ။
           </p>
         </div>
         <form
@@ -804,112 +822,122 @@ function StaffPanel({ profile }: { profile: Profile }) {
             </Button>
           ))}
         </nav>
-        {tab === "sales" && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              record();
-            }}
-            className="max-w-lg space-y-4"
-          >
-            <VoiceSaleEntry
-              products={products}
-              onBeforeRecord={rememberVoiceCursor}
-              onInsertText={insertVoiceText}
-              onApply={({ productId, qty, customer }) => {
-                setProduct(productId);
-                setQty(String(qty));
-                setCustomer(customer);
-              }}
+        {tab !== "sales" && (
+          <div className="mb-4 flex justify-end">
+            <PrintButton
+              title={tab === "stock" ? "ပစ္စည်းလက်ကျန်" : "ပစ္စည်းရောင်းဈေး"}
+              sourceId="staff-print-section"
             />
-            <label className="block space-y-2 text-sm">
-              <span>ဖောက်သည်အမည်</span>
-              <input
-                ref={customerInput}
-                data-voice-cursor="customer"
-                value={customer}
-                onChange={(e) => setCustomer(e.target.value)}
-                className="w-full rounded-md border bg-background px-3 py-2"
+          </div>
+        )}
+        <div id="staff-print-section">
+          {tab === "sales" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                record();
+              }}
+              className="max-w-lg space-y-4"
+            >
+              <VoiceSaleEntry
+                products={products}
+                onBeforeRecord={rememberVoiceCursor}
+                onInsertText={insertVoiceText}
+                onApply={({ productId, qty, customer }) => {
+                  setProduct(productId);
+                  setQty(String(qty));
+                  setCustomer(customer);
+                }}
               />
-            </label>
-            <label className="block space-y-2 text-sm">
-              <span>ပစ္စည်းအမည်</span>
-              <select
-                required
-                aria-label="ပစ္စည်းအမည်"
-                value={product}
-                onChange={(e) => setProduct(e.target.value)}
-                className="w-full rounded-md border bg-background p-3"
-              >
-                <option value="">ရွေးပါ</option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p["name"]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Field label="အရေအတွက်" value={qty} set={setQty} type="number" />
-            <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
-              <p className="text-sm text-muted-foreground">ကျသင့်ငွေ</p>
-              <p className="mt-1 text-2xl font-bold text-primary">
-                {payable === null ? "ပစ္စည်းရွေးပြီး အရေအတွက်ဖြည့်ပါ" : ks(payable)}
-              </p>
-              {selectedProduct && payable !== null && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {ks(Number(selectedProduct["price"]))} × {qty}
+              <label className="block space-y-2 text-sm">
+                <span>ဖောက်သည်အမည်</span>
+                <input
+                  ref={customerInput}
+                  data-voice-cursor="customer"
+                  value={customer}
+                  onChange={(e) => setCustomer(e.target.value)}
+                  className="w-full rounded-md border bg-background px-3 py-2"
+                />
+              </label>
+              <label className="block space-y-2 text-sm">
+                <span>ပစ္စည်းအမည်</span>
+                <select
+                  required
+                  aria-label="ပစ္စည်းအမည်"
+                  value={product}
+                  onChange={(e) => setProduct(e.target.value)}
+                  className="w-full rounded-md border bg-background p-3"
+                >
+                  <option value="">ရွေးပါ</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p["name"]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Field label="အရေအတွက်" value={qty} set={setQty} type="number" />
+              <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                <p className="text-sm text-muted-foreground">ကျသင့်ငွေ</p>
+                <p className="mt-1 text-2xl font-bold text-primary">
+                  {payable === null ? "ပစ္စည်းရွေးပြီး အရေအတွက်ဖြည့်ပါ" : ks(payable)}
                 </p>
-              )}
-            </div>
-            <Button>အရောင်းသိမ်းရန်</Button>
-            {message && <p role="status">{message}</p>}
-          </form>
-        )}
-        {tab === "products" && (
-          <EditableTable
-            readOnly
-            rows={products}
-            setRows={() => {}}
-            blank={{}}
-            cols={[
-              { key: "name", label: "ပစ္စည်းအမည်" },
-              { key: "price", label: "ရောင်းဈေး" },
-            ]}
-          />
-        )}
-        {tab === "stock" &&
-          (stock.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
-              ပစ္စည်းလက်ကျန် မရှိသေးပါ။
-            </p>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {stock.map((item) => {
-                const low = Number(item["qty"]) <= Number(item["min"]);
-                return (
-                  <article
-                    key={item.id}
-                    className={`rounded-2xl border p-4 ${low ? "border-destructive/30 bg-destructive/5" : "border-border/70 bg-card"}`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h2 className="font-bold">{item["name"]}</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">{item["unit"]}</p>
+                {selectedProduct && payable !== null && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {ks(Number(selectedProduct["price"]))} × {qty}
+                  </p>
+                )}
+              </div>
+              <Button>အရောင်းသိမ်းရန်</Button>
+              {message && <p role="status">{message}</p>}
+            </form>
+          )}
+          {tab === "products" && (
+            <EditableTable
+              readOnly
+              rows={products}
+              setRows={() => {}}
+              blank={{}}
+              cols={[
+                { key: "name", label: "ပစ္စည်းအမည်" },
+                { key: "price", label: "ရောင်းဈေး" },
+              ]}
+            />
+          )}
+          {tab === "stock" &&
+            (stock.length === 0 ? (
+              <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+                ပစ္စည်းလက်ကျန် မရှိသေးပါ။
+              </p>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {stock.map((item) => {
+                  const low = Number(item["qty"]) <= Number(item["min"]);
+                  return (
+                    <article
+                      key={item.id}
+                      className={`rounded-2xl border p-4 ${low ? "border-destructive/30 bg-destructive/5" : "border-border/70 bg-card"}`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h2 className="font-bold">{item["name"]}</h2>
+                          <p className="mt-1 text-sm text-muted-foreground">{item["unit"]}</p>
+                        </div>
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${low ? "bg-destructive text-destructive-foreground" : "bg-emerald-100 text-emerald-800"}`}
+                        >
+                          {low ? "ပြန်ဝယ်ရန်" : "လုံလောက်"}
+                        </span>
                       </div>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${low ? "bg-destructive text-destructive-foreground" : "bg-emerald-100 text-emerald-800"}`}
-                      >
-                        {low ? "ပြန်ဝယ်ရန်" : "လုံလောက်"}
-                      </span>
-                    </div>
-                    <p className="mt-4 text-2xl font-bold">
-                      {item["qty"]} <span className="text-base font-medium">{item["unit"]}</span>
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          ))}
+                      <p className="mt-4 text-2xl font-bold">
+                        {item["qty"]} <span className="text-base font-medium">{item["unit"]}</span>
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            ))}
+        </div>
       </main>
     </div>
   );
