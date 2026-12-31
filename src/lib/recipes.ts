@@ -63,6 +63,7 @@ export function stockWithdrawals(sales: Row[], stock: Row[]) {
         const stockItem = stockById.get(item.stockId);
         return {
           id: `${sale.id}:${item.stockId}`,
+          stockId: item.stockId,
           date: String(sale["date"] ?? ""),
           time: String(sale["time"] ?? ""),
           customer: String(sale["customer"] ?? ""),

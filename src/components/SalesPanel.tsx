@@ -5,6 +5,7 @@ import { ks, uid, type Row } from "@/lib/store";
 import { localDateTime } from "@/lib/offline-access";
 import { recipeStatus } from "@/lib/recipes";
 import { VoiceSaleEntry } from "@/components/VoiceSaleEntry";
+import { DecimalInput } from "@/components/DecimalInput";
 
 export function SalesPanel({
   rows,
@@ -177,23 +178,31 @@ export function SalesPanel({
           ).map(([key, label, type]) => (
             <label key={key} className="min-w-0 space-y-2">
               <span className="block">{label}</span>
-              <input
-                ref={key === "customer" ? customerInput : undefined}
-                required={key !== "customer" && key !== "time"}
-                type={type}
-                step={type === "number" ? "any" : undefined}
-                min={key === "qty" ? "0.000000001" : key === "price" ? "0" : undefined}
-                list={key === "customer" ? "sale-customers" : undefined}
-                data-voice-cursor={key === "customer" ? "customer" : undefined}
-                value={draft[key]}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    [key]: type === "number" ? Number(e.target.value) : e.target.value,
-                  })
-                }
-                className="w-full rounded-md border bg-background p-3"
-              />
+              {type === "number" ? (
+                <DecimalInput
+                  required
+                  aria-label={label}
+                  value={draft[key] ?? ""}
+                  onValueChange={(value) => setDraft({ ...draft, [key]: value })}
+                  className="w-full rounded-md border bg-background p-3"
+                />
+              ) : (
+                <input
+                  ref={key === "customer" ? customerInput : undefined}
+                  required={key !== "customer" && key !== "time"}
+                  type={type}
+                  list={key === "customer" ? "sale-customers" : undefined}
+                  data-voice-cursor={key === "customer" ? "customer" : undefined}
+                  value={draft[key]}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      [key]: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-md border bg-background p-3"
+                />
+              )}
             </label>
           ))}
           <datalist id="sale-customers">

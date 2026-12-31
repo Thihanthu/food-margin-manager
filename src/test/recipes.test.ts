@@ -45,6 +45,16 @@ describe("Per-serving recipes", () => {
   it("accepts 0.25 and 0.5 quantities and calculates 125 per serving", () => {
     expect(recipeCost(products[0], stock)).toBe(125);
   });
+  it("deducts a 0.0001 ingredient quantity per serving without rounding it away", () => {
+    const tiny: Row = {
+      id: "tiny",
+      name: "Tiny",
+      recipe: JSON.stringify([{ stockId: "rice", qty: 0.0001 }]),
+    };
+    const result = reconcileSales([], [{ ...sale, productId: "tiny", qty: 1 }], [tiny], stock);
+    expect(first(result.stock)["qty"]).toBe(9.9999);
+    expect(recipeCost(tiny, stock)).toBe(0.01);
+  });
   it("reports whether a sale product is linked to valid stock ingredients", () => {
     expect(recipeStatus(products[0], stock)).toBe("ကုန်ကြမ်း 2 မျိုးချိတ်ထားသည်");
     expect(recipeStatus({ id: "plain", name: "Plain" }, stock)).toBe("ကုန်ကြမ်းမချိတ်ရသေး");
@@ -80,6 +90,7 @@ describe("Per-serving recipes", () => {
     expect(stockWithdrawals(r.sales, stock)).toEqual([
       {
         id: "sale:rice",
+        stockId: "rice",
         date: "2026-11-24",
         time: "10:13",
         customer: "Customer",
@@ -90,6 +101,7 @@ describe("Per-serving recipes", () => {
       },
       {
         id: "sale:oil",
+        stockId: "oil",
         date: "2026-11-24",
         time: "10:13",
         customer: "Customer",
