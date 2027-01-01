@@ -119,6 +119,26 @@ describe("Per-serving recipes", () => {
     const r = reconcileSales([], [sale], products, stock);
     expect(saleProfit(first(r.sales), products, stock)).toBe(750);
   });
+  it("records Telegram orders without a matching product or inventory deduction", () => {
+    const telegramSale: Row = {
+      id: "telegram-order-1",
+      telegramOrderId: "order-1",
+      source: "telegram-order",
+      product: "ကွမ်းယာအော်ဒါ",
+      qty: 1,
+      price: 1800,
+      costPending: 1,
+    };
+    const result = reconcileSales([], [telegramSale], products, stock);
+    expect(result.stock).toEqual(stock);
+    expect(first(result.sales)).toMatchObject({
+      usage: "[]",
+      unitCost: 0,
+      costPending: 1,
+    });
+    expect(first(result.sales)).not.toHaveProperty("productId");
+    expect(saleProfit(first(result.sales), products, stock)).toBe(0);
+  });
   it("adjusts inventory on quantity edit", () => {
     const r = reconcileSales([], [sale], products, stock);
     const edit = reconcileSales(r.sales, [{ ...first(r.sales), qty: 3 }], products, r.stock);

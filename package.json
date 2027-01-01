@@ -8,10 +8,16 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
+    "local:start": "node server/run-local.js",
+    "local:pair-code": "node server/local-ledger.js --new-pairing-code",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:local": "node --test server/local-ledger.test.js",
     "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   },
   "overrides": {
     "rolldown": "1.2.1"

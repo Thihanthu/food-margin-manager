@@ -103,6 +103,10 @@ export function reconcileSales(previous: Row[], next: Row[], products: Row[], st
         ...("usage" in before ? { usage: before["usage"] } : {}),
         ...("unitCost" in before ? { unitCost: before["unitCost"] } : {}),
       };
+    if (row["source"] === "telegram-order") {
+      if (Number(row["qty"]) !== 1) throw new Error("Telegram အော်ဒါအရေအတွက်ကို ပြင်၍မရပါ။");
+      return { ...row, usage: "[]", unitCost: 0, costPending: 1 };
+    }
     const product = productForSale(row, products);
     const count = Number(row["qty"]);
     if (!product || !Number.isFinite(count) || count <= 0)
@@ -128,6 +132,7 @@ export function reconcileSales(previous: Row[], next: Row[], products: Row[], st
   };
 }
 export function saleProfit(row: Row, products: Row[], stock: Row[]) {
+  if (row["costPending"]) return 0;
   const product = productForSale(row, products);
   const cost =
     typeof row["unitCost"] === "number"

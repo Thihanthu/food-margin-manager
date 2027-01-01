@@ -22,6 +22,8 @@ dist-ssr
 nara-sar/
 __pycache__/
 *.py[cod]
+server/.env
+server/data/
 
 # Editor directories and files
 .vscode/*

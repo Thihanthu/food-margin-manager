@@ -11,7 +11,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  vite: { plugins: [VitePWA({
+  vite: { server: { proxy: { "/api": { target: "http://127.0.0.1:4174", changeOrigin: false } } }, plugins: [VitePWA({
     outDir: 'dist/client',
     strategies: 'generateSW', filename: 'sw.js', injectRegister: null,
     registerType: 'autoUpdate', devOptions: { enabled: false },

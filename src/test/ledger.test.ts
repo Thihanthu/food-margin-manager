@@ -8,6 +8,19 @@ describe("Ledger summaries", () => {
     expect(saleCost(sale, [{ id: "p1", name: "Tea", cost: 999 }], [])).toBe(375);
   });
 
+  it("does not count unknown Telegram-order costs as product costs", () => {
+    const sale: Row = {
+      id: "telegram-1",
+      source: "telegram-order",
+      product: "ကွမ်းယာအော်ဒါ",
+      qty: 1,
+      price: 1800,
+      unitCost: 0,
+      costPending: 1,
+    };
+    expect(saleCost(sale, [{ id: "p1", name: "ကွမ်းယာအော်ဒါ", cost: 900 }], [])).toBe(0);
+  });
+
   it("filters dates by day, month, year, and all-time period", () => {
     expect(isDateInPeriod("2026-11-19", "day", "2026-11-19")).toBe(true);
     expect(isDateInPeriod("2026-11-02", "month", "2026-11")).toBe(true);

@@ -33,6 +33,7 @@ import { VoiceSaleEntry } from "@/components/VoiceSaleEntry";
 import { InstallApp } from "@/components/InstallApp";
 import { DecimalInput } from "@/components/DecimalInput";
 import { PrintButton } from "@/components/PrintButton";
+import { setTelegramAppToken } from "@/lib/telegram-orders";
 import {
   APP_SETTINGS_KEY,
   applyAppSettings,
@@ -228,6 +229,7 @@ export function OfflineApp({ children }: { children: ReactNode }) {
         return;
       }
     }
+    setTelegramAppToken(null);
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
     setManage(false);

@@ -25,6 +25,7 @@ export function saleAmount(row: Row): number {
 }
 
 export function saleCost(row: Row, products: Row[], stock: Row[]): number {
+  if (row["costPending"]) return 0;
   const quantity = num(row["qty"]);
   const snapshot = row["unitCost"];
   if (typeof snapshot === "number" && Number.isFinite(snapshot)) return quantity * snapshot;

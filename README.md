@@ -25,6 +25,45 @@ npm i
 npm run dev
 ```
 
+## Telegram bot order sync (local network)
+
+This connects to an **existing** bot by reading its `data/orders.json` file. It
+does not use a bot token, start another Telegram poller, or publish a server.
+Use Node.js 22.13 or newer.
+
+1. Keep the existing Telegram bot running from its project directory. Find the
+   absolute path to its `data/orders.json` file (the bot creates this file after
+   the first confirmed order).
+2. In this project, create `server/.env` with one line:
+
+   ```text
+   BOT_ORDERS_FILE=/absolute/path/to/your/bot/data/orders.json
+   ```
+
+   On Windows, use forward slashes, for example
+   `BOT_ORDERS_FILE=C:/Users/you/my-bot/data/orders.json`. This local file is
+   ignored by Git.
+
+3. In a terminal, run `npm install` once and then `npm run local:start`. Keep
+   this terminal open. It prints a local Wi-Fi address and a six-digit pairing
+   code. If the bot has not created `orders.json` yet, sync will begin when the
+   file appears.
+4. Connect the phone and computer to the same Wi-Fi. Open the printed address
+   on the phone, sign in as the owner, open **နေ့စဉ်အရောင်း**, and enter the
+   pairing code. Confirmed orders—including the existing confirmed history—are
+   added in batches; new orders are checked every 15 seconds. The bot’s order
+   details appear on the sale and can be removed there. Their ingredient cost
+   and profit are intentionally not calculated.
+
+Use this only on a trusted Wi-Fi network. The pairing token stays in memory and
+is cleared when the owner signs out or reloads the page. In either case, run
+`npm run local:pair-code` in a second terminal to create a new pairing code,
+then pair again; this replaces the prior device's token. Keep both the bot and
+local app running for automatic sync. Imported sales are stored in that
+browser's local data and are not included in a hosted app origin. Restoring a
+backup that already contains the same bot sales can create duplicates; check
+the sales list before importing history again.
+
 ## Offline Myanmar voice entry
 
 ## Chrome မှ တင်၍ အော့ဖ်လိုင်းသုံးရန်

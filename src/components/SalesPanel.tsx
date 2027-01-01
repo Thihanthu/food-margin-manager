@@ -6,6 +6,7 @@ import { localDateTime } from "@/lib/offline-access";
 import { recipeStatus } from "@/lib/recipes";
 import { VoiceSaleEntry } from "@/components/VoiceSaleEntry";
 import { DecimalInput } from "@/components/DecimalInput";
+import { TelegramOrderSync } from "@/components/TelegramOrderSync";
 
 export function SalesPanel({
   rows,
@@ -226,9 +227,13 @@ export function SalesPanel({
           {error}
         </p>
       )}
+      <TelegramOrderSync rows={rows} save={save} />
       <div className="divide-y border-y">
         {sortedRows.map((row) => (
           <article key={row.id} className="space-y-3 py-4">
+            {row["source"] === "telegram-order" && (
+              <p className="text-xs font-medium text-muted-foreground">Telegram bot အော်ဒါ</p>
+            )}
             <div className="flex justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="break-words font-semibold">
@@ -239,26 +244,28 @@ export function SalesPanel({
                 </p>
               </div>
               <div className="flex shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="အရောင်းပြင်ရန်"
-                  title="အရောင်းပြင်ရန်"
-                  onClick={() => {
-                    setDraft({
-                      ...row,
-                      customer: row["customer"] ?? "",
-                      productId:
-                        row["productId"] ??
-                        products.find((product) => product["name"] === row["product"])?.id ??
-                        "",
-                      time: row["time"] ?? "",
-                    });
-                    setError("");
-                  }}
-                >
-                  <Pencil />
-                </Button>
+                {row["source"] !== "telegram-order" && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="အရောင်းပြင်ရန်"
+                    title="အရောင်းပြင်ရန်"
+                    onClick={() => {
+                      setDraft({
+                        ...row,
+                        customer: row["customer"] ?? "",
+                        productId:
+                          row["productId"] ??
+                          products.find((product) => product["name"] === row["product"])?.id ??
+                          "",
+                        time: row["time"] ?? "",
+                      });
+                      setError("");
+                    }}
+                  >
+                    <Pencil />
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon"
@@ -285,7 +292,7 @@ export function SalesPanel({
                 ["အရေအတွက်", row["qty"]],
                 ["ရောင်းဈေး", ks(Number(row["price"]))],
                 ["ရောင်းရငွေ", ks(Number(row["qty"]) * Number(row["price"]))],
-                ["အမြတ်", ks(profit(row))],
+                ["အမြတ်", row["costPending"] ? "မတွက်ထားပါ" : ks(profit(row))],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-muted-foreground">{label}</dt>
@@ -293,6 +300,26 @@ export function SalesPanel({
                 </div>
               ))}
             </dl>
+            {row["source"] === "telegram-order" && (
+              <dl className="grid gap-1 text-sm sm:grid-cols-2">
+                {[
+                  ["ထည့်စရာ", row["fillings"]],
+                  ["သံပုရာ", row["lime"]],
+                  ["ဆေး", row["tobacco"]],
+                  ["ဖုန်း", row["phone"]],
+                  ["ပို့/လာယူ", row["fulfillment"]],
+                  ["ပို့ရန်လိပ်စာ", row["deliveryAddress"]],
+                  ["တောင်းဆိုချိန်", row["requestedTime"]],
+                ]
+                  .filter(([, value]) => Boolean(value))
+                  .map(([label, value]) => (
+                    <div key={label} className="break-words">
+                      <dt className="inline text-muted-foreground">{label}: </dt>
+                      <dd className="inline">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+            )}
           </article>
         ))}
       </div>
