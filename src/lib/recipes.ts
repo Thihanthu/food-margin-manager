@@ -1,4 +1,5 @@
 import type { Row } from "./store";
+import { paymentBalance } from "./sale-payments";
 
 export type Ingredient = { stockId: string; qty: number };
 export function parseIngredients(text: string): Ingredient[] {
@@ -94,6 +95,7 @@ export function reconcileSales(previous: Row[], next: Row[], products: Row[], st
       }
     }
   const sales = next.map((row) => {
+    paymentBalance(row);
     const before = old.get(row.id);
     if (!Number.isFinite(Number(row["price"])) || Number(row["price"]) < 0)
       throw new Error("ရောင်းဈေး မှန်ကန်စွာ ဖြည့်ပါ။");

@@ -1,4 +1,5 @@
 import { parseIngredients } from "./recipes";
+import { paymentBalance } from "./sale-payments";
 export type Profile = { id: string; username: string; name: string; salt: string; hash: string };
 export type AccessData = { profiles: Profile[]; roles: Record<string, "admin" | "user"> };
 export const ACCESS_KEY = "biz:access";
@@ -165,6 +166,7 @@ export function parseBackup(text: string) {
     for (const row of rows) {
       if (key === "products" && row.recipe) parseIngredients(String(row.recipe));
       if (key === "sales" && row.usage) parseIngredients(String(row.usage));
+      if (key === "sales") paymentBalance(row);
       if (
         key === "stock" &&
         row.unitCost !== undefined &&

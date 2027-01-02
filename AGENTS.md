@@ -42,3 +42,4 @@ use the editor.
 - Local table writes persist synchronously and reload on business/storage events so stale React effects cannot overwrite reconciled inventory.
 - Quantity entry uses a shared decimal-keyboard text input that retains partial decimal typing and normalizes Burmese digits without rounding, because numeric coercion on every keystroke prevents phone entry of small fractions.
 - Printing snapshots only the mounted authorized section and replaces controls with text; drafts and credentials are excluded, so printing never loads owner-only data into staff screens.
+- Payment metadata and dated repayments live on existing sale rows and are validated by shared sale reconciliation and backup import; unclassified legacy/bot sales remain unknown rather than assuming payment, and collection-only changes preserve inventory usage.

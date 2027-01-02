@@ -3,6 +3,7 @@ import { Download, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { downloadCsv, saleAmount } from "@/lib/ledger";
 import { ks, uid, type Row } from "@/lib/store";
+import { paymentBalance, paymentLabel } from "@/lib/sale-payments";
 
 const empty = {
   name: "",
@@ -58,7 +59,7 @@ export function CustomerPanel({
   function exportCustomerSales() {
     downloadCsv(
       `customer-ledger-${selectedCustomer?.id ?? "all"}-${new Date().toISOString().slice(0, 10)}.csv`,
-      ["ရက်စွဲ", "အချိန်", "ဖောက်သည်", "ပစ္စည်း", "အရေအတွက်", "တစ်ခုဈေး", "စုစုပေါင်း"],
+      ["ရက်စွဲ", "အချိန်", "ဖောက်သည်", "ပစ္စည်း", "အရေအတွက်", "တစ်ခုဈေး", "စုစုပေါင်း", "ငွေပေးချေမှု", "လက်ခံရရှိငွေ", "ရရန်ကျန်ငွေ"],
       customerSales.map((sale) => [
         sale["date"],
         sale["time"],
@@ -67,6 +68,9 @@ export function CustomerPanel({
         sale["qty"],
         sale["price"],
         saleAmount(sale),
+        paymentLabel(sale),
+        paymentBalance(sale).type === "unknown" ? "—" : paymentBalance(sale).paid,
+        paymentBalance(sale).type === "unknown" ? "—" : paymentBalance(sale).due,
       ]),
     );
   }
@@ -242,6 +246,9 @@ export function CustomerPanel({
             ဤဖောက်သည်အတွက် အရောင်းမှတ်တမ်း မရှိသေးပါ။
           </p>
         ) : (
+          <div className="space-y-3">
+            <p className="text-sm font-semibold">အရောင်းမှ ရရန်ကျန်ငွေ: {ks(customerSales.reduce((sum, sale) => sum + paymentBalance(sale).due, 0))}</p>
+            <p className="text-xs text-muted-foreground">ဖောက်သည်အချက်အလက်တွင် ကိုယ်တိုင်ဖြည့်ထားသော ရရန်ကျန်ငွေနှင့် သီးခြားတွက်ထားပါသည်။ မသတ်မှတ်ရသေးသော အရောင်းများ မပါဝင်ပါ။</p>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="bg-muted text-left text-muted-foreground">
@@ -254,6 +261,8 @@ export function CustomerPanel({
                     "အရေအတွက်",
                     "တစ်ခုဈေး",
                     "စုစုပေါင်း",
+                    "ငွေပေးချေမှု",
+                    "ရရန်ကျန်ငွေ",
                   ].map((heading) => (
                     <th key={heading} className="px-3 py-2">
                       {heading}
@@ -271,10 +280,13 @@ export function CustomerPanel({
                     <td className="px-3 py-2">{sale["qty"]}</td>
                     <td className="px-3 py-2">{ks(Number(sale["price"]))}</td>
                     <td className="px-3 py-2 font-semibold">{ks(saleAmount(sale))}</td>
+                    <td className="px-3 py-2">{paymentLabel(sale)}</td>
+                    <td className="px-3 py-2">{paymentBalance(sale).type === "unknown" ? "—" : ks(paymentBalance(sale).due)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         )}
       </section>

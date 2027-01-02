@@ -1,4 +1,5 @@
 # Tasks
+- [x] Add cash/credit sale entry for owner and staff, dated repayments, outstanding balances and customer ledger visibility; 83 tests pass, including inventory and backup checks. Browser-verified cash, partial/full repayment, overpayment rejection, reload persistence and phone staff privacy.
 - [x] Research simpler Termux-free offline Nara SAR installation: official SAR docs provide Python inference; Nara Mini Android APK is TTS, not SAR. No ready SAR APK/browser installer verified; findings recorded in the Nara installation review. Actual voice availability remains blocked below.
 - [x] Fix phone decimal entry through 0.0001, including Burmese digits: browser-tested sequential typing, stock reload, recipe save, owner sale deduction to 9.9999 and staff decimal sale. Target physical Android keyboard remains a device check.
 - [x] Add printing for all 12 owner ledger sections, attendance, and allowed staff stock/price views; browser-tested snapshot contents, hidden drafts, staff privacy and generated one-page landscape A4 PDF. Physical printer selection remains device-dependent.

@@ -34,6 +34,7 @@ import { InstallApp } from "@/components/InstallApp";
 import { DecimalInput } from "@/components/DecimalInput";
 import { PrintButton } from "@/components/PrintButton";
 import { setTelegramAppToken } from "@/lib/telegram-orders";
+import { SalePaymentFields } from "@/components/SalePayment";
 import {
   APP_SETTINGS_KEY,
   applyAppSettings,
@@ -685,6 +686,7 @@ function AdminTools({
 }
 function StaffPanel({ profile }: { profile: Profile }) {
   const [customer, setCustomer] = useState("");
+  const [payment, setPayment] = useState<Row>({ id: "payment-draft", paymentType: "cash" });
   const [tab, setTab] = useState("sales");
   const [products, setProducts] = useState<Row[]>([]);
   const [stock, setStock] = useState<Row[]>([]);
@@ -761,11 +763,14 @@ function StaffPanel({ profile }: { profile: Profile }) {
         qty: count,
         price: p["price"],
         recordedBy: profile.id,
+        paymentType: payment["paymentType"] ?? "cash",
+        ...(payment["paymentType"] === "credit" ? { initialPaid: payment["initialPaid"] ?? 0 } : {}),
       });
       saveSales(rows);
       setMessage(`အရောင်းစာရင်း သိမ်းပြီးပါပြီ။ ကျသင့်ငွေ ${ks(amount)}`);
       setQty("1");
       setCustomer("");
+      setPayment({ id: "payment-draft", paymentType: "cash" });
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "စာရင်းသိမ်းမရပါ။");
     }
@@ -879,6 +884,7 @@ function StaffPanel({ profile }: { profile: Profile }) {
                 </select>
               </label>
               <Field label="အရေအတွက်" value={qty} set={setQty} type="number" />
+              <SalePaymentFields row={payment} change={setPayment} />
               <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
                 <p className="text-sm text-muted-foreground">ကျသင့်ငွေ</p>
                 <p className="mt-1 text-2xl font-bold text-primary">

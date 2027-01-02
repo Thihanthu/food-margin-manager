@@ -7,6 +7,8 @@ import { recipeStatus } from "@/lib/recipes";
 import { VoiceSaleEntry } from "@/components/VoiceSaleEntry";
 import { DecimalInput } from "@/components/DecimalInput";
 import { TelegramOrderSync } from "@/components/TelegramOrderSync";
+import { SalePaymentFields, SalePaymentRecord } from "@/components/SalePayment";
+import { paymentBalance } from "@/lib/sale-payments";
 
 export function SalesPanel({
   rows,
@@ -73,6 +75,7 @@ export function SalesPanel({
             .toLocaleLowerCase() === customerName.toLocaleLowerCase(),
       );
       const savedDraft: Row = { ...draft, customer: customerName };
+      if (savedDraft["paymentType"] === "cash") delete savedDraft["initialPaid"];
       if (customer) savedDraft["customerId"] = customer.id;
       else delete savedDraft["customerId"];
       save(
@@ -102,6 +105,7 @@ export function SalesPanel({
               product: "",
               qty: 1,
               price: 0,
+              paymentType: "cash",
             });
             setError("");
           }}
@@ -127,6 +131,9 @@ export function SalesPanel({
             product: product?.["name"] ?? current?.["product"] ?? "",
             qty,
             price: product?.["price"] ?? current?.["price"] ?? 0,
+            paymentType: current?.["paymentType"] ?? "cash",
+            ...(current?.["initialPaid"] !== undefined ? { initialPaid: current["initialPaid"] } : {}),
+            ...(current?.["repayments"] !== undefined ? { repayments: current["repayments"] } : {}),
           }));
         }}
       />
@@ -214,6 +221,7 @@ export function SalesPanel({
           <p className="font-semibold">
             ကျသင့်ငွေ: {ks(Number(draft["qty"]) * Number(draft["price"]))}
           </p>
+          <SalePaymentFields row={draft} change={setDraft} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit">အရောင်းသိမ်းရန်</Button>
             <Button type="button" variant="outline" onClick={() => setDraft(null)}>
@@ -228,6 +236,12 @@ export function SalesPanel({
         </p>
       )}
       <TelegramOrderSync rows={rows} save={save} />
+      <div className="rounded-lg border bg-card p-4 text-sm">
+        <h3 className="font-semibold">လက်ငင်း / အကြွေး မှတ်တမ်းအချုပ်</h3>
+        <p className="mt-2">လက်ခံရရှိငွေ: {ks(rows.reduce((sum, row) => sum + paymentBalance(row).paid, 0))}</p>
+        <p>ရရန်ကျန်ငွေ: {ks(rows.reduce((sum, row) => sum + paymentBalance(row).due, 0))}</p>
+        <p className="mt-1 text-muted-foreground">ယခင်အရောင်းနှင့် Telegram အော်ဒါများ၏ ငွေပေးချေမှုကို မခန့်မှန်းထားပါ။ မသတ်မှတ်ရသေးသော မှတ်တမ်း {rows.filter((row) => paymentBalance(row).type === "unknown").length} ခု။</p>
+      </div>
       <div className="divide-y border-y">
         {sortedRows.map((row) => (
           <article key={row.id} className="space-y-3 py-4">
@@ -300,6 +314,7 @@ export function SalesPanel({
                 </div>
               ))}
             </dl>
+            <SalePaymentRecord row={row} save={(updated) => save(rows.map((item) => item.id === updated.id ? updated : item))} />
             {row["source"] === "telegram-order" && (
               <dl className="grid gap-1 text-sm sm:grid-cols-2">
                 {[
